@@ -1,0 +1,110 @@
+
+import streamlit as st
+import pandas as pd
+import matplotlib.pyplot as plt
+
+
+st.title("QUẢN LÝ ĐIỂM SINH VIÊN")
+
+tieude = ["Họ và tên", "Điểm chuyên cần",
+          "Điểm giữa kỳ", "Điểm cuối kỳ"]
+
+nguoi1 = ["Lan", 9, 9.5, 9]
+nguoi2 = ["Hùng", 5, 4, 4]
+nguoi3 = ["Trà", 10, 9, 9.5]
+nguoi4 = ["Linh", 8, 7.5, 8]
+nguoi5 = ["Nhung", 7, 6, 6.5]
+nguoi6 = ["Minh", 8, 8, 7.5]
+nguoi7 = ["Tuấn", 6, 5, 5.5]
+nguoi8 = ["Hoa", 9, 8.5, 9]
+nguoi9 = ["Nam", 4, 3, 4.5]
+nguoi10 = ["Vy", 7.5, 7, 7.5]
+
+ds = [nguoi1, nguoi2, nguoi3, nguoi4, nguoi5,
+      nguoi6, nguoi7, nguoi8, nguoi9, nguoi10]
+
+df = pd.DataFrame(ds, columns=tieude)
+
+df["Tong_ket"] = round(
+    0.2 * df["Điểm chuyên cần"]
+    + 0.3 * df["Điểm giữa kỳ"]
+    + 0.5 * df["Điểm cuối kỳ"], 2)
+
+ds_xeploai = []
+
+for diem in df["Tong_ket"]:
+    if diem >= 8.5:
+        ds_xeploai.append("Giỏi")
+    elif diem >= 7:
+        ds_xeploai.append("Khá")
+    elif diem >= 5:
+        ds_xeploai.append("Trung bình")
+    else:
+        ds_xeploai.append("Yếu")
+
+df["Xep_loai"] = ds_xeploai
+
+
+st.subheader("BẢNG ĐIỂM SINH VIÊN")
+
+bang = df.rename(columns={
+    "Tong_ket": "Tổng kết",
+    "Xep_loai": "Xếp loại"})
+
+st.dataframe(bang, use_container_width=True)
+
+
+st.subheader("THỐNG KÊ KẾT QUẢ")
+
+diem_tb = round(df["Tong_ket"].mean(), 2)
+
+sv_cao_nhat = df.loc[df["Tong_ket"].idxmax()]
+sv_thap_nhat = df.loc[df["Tong_ket"].idxmin()]
+
+so_sv_dat = (df["Tong_ket"] >= 5).sum()
+
+st.write("Điểm trung bình của lớp:", diem_tb)
+
+st.write("Sinh viên có điểm cao nhất:",
+         sv_cao_nhat["Họ và tên"],
+         "-", sv_cao_nhat["Tong_ket"])
+
+st.write("Sinh viên có điểm thấp nhất:",
+         sv_thap_nhat["Họ và tên"],
+         "-", sv_thap_nhat["Tong_ket"])
+
+st.write("Số sinh viên đạt:", so_sv_dat)
+
+
+st.subheader("TRA CỨU ĐIỂM SINH VIÊN")
+
+ten_sv = st.selectbox(
+    "Chọn sinh viên:",
+    df["Họ và tên"])
+
+sv = df[df["Họ và tên"] == ten_sv].iloc[0]
+
+st.write("Họ và tên:", sv["Họ và tên"])
+st.write("Điểm chuyên cần:", sv["Điểm chuyên cần"])
+st.write("Điểm giữa kỳ:", sv["Điểm giữa kỳ"])
+st.write("Điểm cuối kỳ:", sv["Điểm cuối kỳ"])
+st.write("Điểm tổng kết:", sv["Tong_ket"])
+st.write("Xếp loại:", sv["Xep_loai"])
+
+
+st.subheader("BIỂU ĐỒ ĐIỂM TỔNG KẾT")
+
+fig, ax = plt.subplots(figsize=(10, 5))
+
+ax.barh(df["Họ và tên"], df["Tong_ket"])
+
+ax.set_title("ĐIỂM TỔNG KẾT CỦA 10 SINH VIÊN")
+ax.set_xlabel("Điểm tổng kết")
+ax.set_ylabel("Tên sinh viên")
+ax.set_xlim(0, 10)
+
+plt.tight_layout()
+st.pyplot(fig)
+
+
+st.caption("Người tạo: Võ Thị Thanh Trà | MSSV: 051308007355")
